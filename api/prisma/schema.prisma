@@ -1,0 +1,109 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Mirrors src/types/clinic.ts domain types (ClinicRole, AppointmentStatus,
+// AuditAction and the resourceType literal union).
+enum Role {
+  PATIENT
+  DOCTOR
+  RECEPTIONIST
+  ADMIN
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum AuditAction {
+  VIEWED_NOTE
+  CREATED_NOTE
+  UPDATED_NOTE
+  CONFIRMED_APPOINTMENT
+  COMPLETED_APPOINTMENT
+  RESCHEDULED_APPOINTMENT
+  CANCELLED_APPOINTMENT
+  CREATED_APPOINTMENT
+  UPDATED_USER
+  DELETED_USER
+}
+
+enum ResourceType {
+  APPOINTMENT
+  VISIT_NOTE
+  USER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  role      Role
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  appointmentsAsPatient Appointment[] @relation("AppointmentPatient")
+  appointmentsAsDoctor  Appointment[] @relation("AppointmentDoctor")
+  visitNotesAsPatient   VisitNote[]   @relation("VisitNotePatient")
+  visitNotesAsDoctor    VisitNote[]   @relation("VisitNoteDoctor")
+  auditLogs             AuditLog[]    @relation("AuditLogActor")
+}
+
+model Appointment {
+  id          String            @id @default(uuid())
+  patientId   String
+  patientName String
+  doctorId    String
+  doctorName  String
+  dateTime    DateTime
+  reason      String
+  status      AppointmentStatus @default(PENDING)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  patient    User        @relation("AppointmentPatient", fields: [patientId], references: [id])
+  doctor     User        @relation("AppointmentDoctor", fields: [doctorId], references: [id])
+  visitNotes VisitNote[] @relation("AppointmentVisitNotes")
+}
+
+model VisitNote {
+  id            String   @id @default(uuid())
+  appointmentId String
+  patientId     String
+  doctorId      String
+  diagnosis     String
+  clinicalNotes String
+  prescription  String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  appointment Appointment @relation("AppointmentVisitNotes", fields: [appointmentId], references: [id])
+  patient     User        @relation("VisitNotePatient", fields: [patientId], references: [id])
+  doctor      User        @relation("VisitNoteDoctor", fields: [doctorId], references: [id])
+}
+
+model AuditLog {
+  id           String       @id @default(uuid())
+  actorId      String
+  actorName    String
+  actorRole    Role
+  action       AuditAction
+  resourceType ResourceType
+  resourceId   String
+  timestamp    DateTime     @default(now())
+
+  actor User @relation("AuditLogActor", fields: [actorId], references: [id])
+}
