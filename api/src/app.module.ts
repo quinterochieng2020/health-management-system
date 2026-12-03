@@ -1,7 +1,20 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuthController } from './auth/auth.controller.js';
+import { AuthService } from './auth/auth.service.js';
+import { AuthGuard } from './auth/auth.guard.js';
+import { PrismaService } from './prisma/prisma.service.js';
+import { UsersController } from './users/users.controller.js';
+import { UsersService } from './users/users.service.js';
+import { AppointmentsController } from './appointments/appointments.controller.js';
+import { AppointmentsService } from './appointments/appointments.service.js';
+import { VisitNotesController } from './visit-notes/visit-notes.controller.js';
+import { VisitNotesService } from './visit-notes/visit-notes.service.js';
+import { AuditLogsController } from './audit-logs/audit-logs.controller.js';
+import { AuditLogsService } from './audit-logs/audit-logs.service.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -16,7 +29,23 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'api',
     }),
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [
+    AppController,
+    AuthController,
+    UsersController,
+    AppointmentsController,
+    VisitNotesController,
+    AuditLogsController,
+  ],
+  providers: [
+    AppService,
+    PrismaService,
+    AuthService,
+    UsersService,
+    AppointmentsService,
+    VisitNotesService,
+    AuditLogsService,
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
 })
 export class AppModule {}
