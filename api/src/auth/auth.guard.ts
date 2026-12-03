@@ -1,6 +1,7 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -21,23 +22,25 @@ export class AuthGuard implements CanActivate {
     const token = authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
     if (!token) throw new UnauthorizedException('Authentication required');
 
+    let payload: jwt.JwtPayload;
     try {
-      const payload = jwt.verify(token, process.env.JWT_SECRET ?? 'development-only-secret') as jwt.JwtPayload;
+      payload = jwt.verify(token, process.env.JWT_SECRET ?? 'development-only-secret') as jwt.JwtPayload;
       if (!payload.sub || !payload.role) throw new Error('Invalid payload');
-      request.user = {
-        id: payload.sub,
-        name: payload.name,
-        email: payload.email,
-        role: payload.role,
-      };
-
-      const roles = this.reflector.getAllAndOverride<string[]>('roles', [context.getHandler(), context.getClass()]);
-      if (roles?.length && !roles.includes(payload.role as string)) {
-        throw new UnauthorizedException('You do not have access to this resource');
-      }
-      return true;
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
     }
+
+    request.user = {
+      id: payload.sub,
+      name: payload.name,
+      email: payload.email,
+      role: payload.role,
+    };
+
+    const roles = this.reflector.getAllAndOverride<string[]>('roles', [context.getHandler(), context.getClass()]);
+    if (roles?.length && !roles.includes(payload.role as string)) {
+      throw new ForbiddenException('You do not have access to this resource');
+    }
+    return true;
   }
 }
