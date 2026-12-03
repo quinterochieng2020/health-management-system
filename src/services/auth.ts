@@ -1,12 +1,11 @@
-import { demoUsers } from "@/lib/clinic-demo-data";
-import { ApiError, apiRequest, isMockMode } from "@/services/api";
+import { ApiError, apiRequest } from "@/services/api";
 import {
   clearAuthSession,
   readAuthSession,
   storeAuthSession,
   type AuthSession,
 } from "@/services/auth-storage";
-import type { ClinicRole, User } from "@/types/clinic";
+import type { User } from "@/types/clinic";
 
 interface LoginResponse {
   token?: string;
@@ -25,14 +24,6 @@ export function getCurrentSession(): AuthSession | null {
 }
 
 export async function loginWithCredentials(email: string, password: string): Promise<AuthSession> {
-  if (isMockMode) {
-    const user = demoUsers.find((candidate) => candidate.email.toLowerCase() === email.toLowerCase());
-    if (!user || password !== "demo123") {
-      throw new ApiError("Use a demo profile or enter a demo email with password demo123.", 401);
-    }
-    return saveSession(`demo-${user.role.toLowerCase()}-session`, user);
-  }
-
   const response = await apiRequest<LoginResponse>("/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
@@ -45,12 +36,6 @@ export async function loginWithCredentials(email: string, password: string): Pro
     throw new ApiError("The clinic service returned an incomplete sign-in response.", 502);
   }
   return saveSession(token, user);
-}
-
-export function loginWithDemoRole(role: ClinicRole): AuthSession {
-  const user = demoUsers.find((candidate) => candidate.role === role);
-  if (!user) throw new ApiError("That demo profile is unavailable.", 404);
-  return saveSession(`demo-${role.toLowerCase()}-session`, user);
 }
 
 export function logout(): void {

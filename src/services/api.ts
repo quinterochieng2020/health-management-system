@@ -4,8 +4,7 @@ const configuredApiUrl = import.meta.env["VITE_API_BASE_URL"]?.trim() ?? "";
 export const apiBaseUrl = configuredApiUrl.replace(/\/+$/, "");
 const mockFlag = import.meta.env["VITE_USE_MOCK_DATA"];
 
-export const isMockMode =
-  mockFlag === "true" || (mockFlag !== "false" && apiBaseUrl.length === 0);
+export const isMockMode = mockFlag === "true";
 
 export class ApiError extends Error {
   readonly status: number;

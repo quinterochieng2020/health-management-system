@@ -42,8 +42,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { canAccessSection, canViewPatientHistory, getSectionsForRole, type PortalSection } from "@/lib/clinic-access";
-import { ApiError, isMockMode } from "@/services/api";
-import { getCurrentSession, loginWithCredentials, loginWithDemoRole, logout } from "@/services/auth";
+import { ApiError } from "@/services/api";
+import { getCurrentSession, loginWithCredentials, logout } from "@/services/auth";
 import {
   cancelAppointment,
   createAppointment,
@@ -51,7 +51,7 @@ import {
   updateAppointment,
   type AppointmentDraft,
 } from "@/services/appointments";
-import { getAuditLogs, recordAuditEvent } from "@/services/audit";
+import { getAuditLogs } from "@/services/audit";
 import { createVisitNote, getMyVisitNotes, getPatientVisitNotes, updateVisitNote } from "@/services/notes";
 import { createUser, deleteUser, getDoctors, getPatients, getUsers, updateUser, type UserDraft } from "@/services/users";
 import type { Appointment, AppointmentStatus, AuditAction, AuditLog, ClinicRole, User, VisitNote } from "@/types/clinic";
@@ -378,17 +378,6 @@ function ClinicPortal() {
     }
   };
 
-  const enterDemo = (role: ClinicRole) => {
-    try {
-      const nextSession = loginWithDemoRole(role);
-      setCurrentSection("overview");
-      setSession(nextSession);
-      toast.success(`${roleLabels[role]} demo opened.`);
-    } catch (error) {
-      displayError(error);
-    }
-  };
-
   const signOut = () => {
     logout();
     setSession(null);
@@ -596,7 +585,7 @@ function ClinicPortal() {
   }
 
   if (!session || !activeUser) {
-    return <LoginScreen onSignIn={signIn} onDemo={enterDemo} saving={saving} />;
+    return <LoginScreen onSignIn={signIn} saving={saving} />;
   }
 
   const visibleSections = getSectionsForRole(activeUser.role);
@@ -792,7 +781,7 @@ function ClinicPortal() {
           </main>
           <footer className="flex items-center justify-between px-3 pb-1 text-xs text-muted-foreground">
             <span>Clinic Portal</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-primary" />{isMockMode ? "Demo records" : "Connected to clinic service"}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-1 rounded-full bg-primary" />Connected to clinic service</span>
           </footer>
         </div>
       </div>
@@ -917,11 +906,9 @@ function ClinicPortal() {
 
 function LoginScreen({
   onSignIn,
-  onDemo,
   saving,
 }: {
   onSignIn: (email: string, password: string) => Promise<void>;
-  onDemo: (role: ClinicRole) => void;
   saving: boolean;
 }) {
   const [email, setEmail] = useState("");
@@ -953,7 +940,7 @@ function LoginScreen({
           <div className="relative z-10 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-primary" />Role-aware workspace</span>
             <span className="size-1 rounded-full bg-border" aria-hidden="true" />
-            <span>{isMockMode ? "Demo data enabled" : "Clinic service connected"}</span>
+            <span>Clinic service connected</span>
           </div>
           <div className="pointer-events-none absolute -bottom-20 -right-14 size-72 rounded-full border border-primary/10 bg-accent/25" aria-hidden="true" />
           <div className="pointer-events-none absolute bottom-12 right-10 size-40 rounded-full border border-primary/10 bg-secondary/30" aria-hidden="true" />
@@ -963,28 +950,16 @@ function LoginScreen({
           <div className="mb-8">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Welcome back</p>
             <h2 className="mt-2 font-display text-3xl font-semibold text-foreground">Sign in to your clinic</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Use your clinic account or open a demo workspace.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Use your clinic account.</p>
           </div>
           <form onSubmit={submit} className="space-y-4">
             <FormField label="Email address" htmlFor="login-email"><Input id="login-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@clinic.com" /></FormField>
             <FormField label="Password" htmlFor="login-password"><Input id="login-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" /></FormField>
             <Button className="mt-2 h-11 w-full" type="submit" disabled={saving}>{saving ? "Signing in…" : "Sign in"}<ArrowRight className="size-4" /></Button>
           </form>
-          {isMockMode && <p className="mt-3 text-center text-xs text-muted-foreground">Demo email sign-in uses password <span className="font-semibold text-foreground">demo123</span>.</p>}
-          <div className="my-7 flex items-center gap-3" aria-hidden="true"><div className="h-px flex-1 bg-border" /><span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">Quick demo login</span><div className="h-px flex-1 bg-border" /></div>
-          <div className="grid grid-cols-2 gap-2.5">
-            {Object.entries(roleLabels).map(([role, label]) => {
-              const RoleIcon = roleIcons[role as ClinicRole];
-              return (
-                <Button key={role} type="button" variant="outline" className="h-12 justify-start border-border/80 bg-background/45 px-3" onClick={() => onDemo(role as ClinicRole)}>
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"><RoleIcon className="size-4" /></span>
-                  <span className="truncate">{label}</span>
-                  <ChevronRight className="ml-auto size-4 text-muted-foreground" />
-                </Button>
-              );
-            })}
-          </div>
-          <p className="mt-6 text-center text-xs text-muted-foreground">Demo records are fictional and reset when this preview restarts.</p>
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            Sign in with an account registered in the clinic database.
+          </p>
         </section>
       </div>
     </main>
@@ -1004,8 +979,8 @@ function LoadingScreen({ label, compact = false }: { label: string; compact?: bo
 function ModeBadge() {
   return (
     <div className="flex items-center gap-2 rounded-lg bg-background/45 px-3 py-2 text-xs text-muted-foreground">
-      <span className={`size-2 rounded-full ${isMockMode ? "bg-status-pending-foreground" : "bg-status-completed-foreground"}`} />
-      {isMockMode ? "Demo data mode" : "Live clinic service"}
+      <span className={`size-2 rounded-full ${"bg-status-completed-foreground"}`} />
+      Live clinic service
     </div>
   );
 }
