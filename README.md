@@ -1,24 +1,187 @@
-# health management system
+# Health Management System
 
-Implement exactly the screenshot and nothing else
+A role-based clinic management application for patients, doctors, receptionists, and administrators. The frontend provides the clinic workspace, while the NestJS API provides authentication and persistent CRUD operations through Prisma and PostgreSQL.
 
-This project was built with [Lovable](https://lovable.dev).
+## Features
 
-## Build with Lovable
+- Secure login and JWT bearer authentication
+- Role-based access for patients, doctors, receptionists, and administrators
+- User and account management
+- Appointment scheduling, updating, status changes, and cancellation
+- Separate patient and doctor appointment views
+- Visit note creation, updating, and patient history access
+- Audit logging for important clinic activity
+- Mock data mode for frontend development without a running API
+- Responsive UI built with reusable components
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/c08b64c7-d70a-4c67-b246-d3d8bbe121e3).
+## Tech Stack
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+### Frontend
 
-## Development
+- React 19
+- TanStack Start and Router
+- Vite
+- TypeScript
+- Tailwind CSS
+- Radix UI and Lucide icons
+- Vitest
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+### Backend
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+- NestJS 12
+- TypeScript
+- Prisma ORM 7
+- PostgreSQL
+- JSON Web Tokens
+- bcrypt-compatible password tooling
+- Vitest
+
+## Project Structure
+
+```text
+src/     Frontend application, services, routes, components, and domain types
+api/     NestJS API, Prisma schema, migrations, and generated Prisma client
+public/  Static public assets
 ```
+
+## Prerequisites
+
+Install the following:
+
+- Node.js 22 or newer
+- npm
+- A PostgreSQL database
+
+## Frontend Setup
+
+1. Clone the repository and open the root folder.
+2. Install dependencies:
+
+   ```sh
+   npm install
+   ```
+
+3. Create a local environment file:
+
+   ```sh
+   cp env.example .env
+   ```
+
+4. Start the frontend:
+
+   ```sh
+   npm run dev
+   ```
+
+The application uses mock data when `VITE_USE_MOCK_DATA=true` or when `VITE_API_BASE_URL` is not configured.
+
+To connect the frontend to the API, set:
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:3000
+VITE_USE_MOCK_DATA=false
+```
+
+## Backend Setup
+
+1. Change to the API directory:
+
+   ```sh
+   cd api
+   ```
+
+2. Install dependencies:
+
+   ```sh
+   npm install
+   ```
+
+3. Create `api/.env` and configure it:
+
+   ```dotenv
+   DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE
+   JWT_SECRET=replace-with-a-long-random-secret
+   DEMO_USER_PASSWORD=demo123
+   FRONTEND_URL=http://localhost:5173
+   PORT=3000
+   ```
+
+4. Generate the Prisma client:
+
+   ```sh
+   npx prisma generate
+   ```
+
+5. Apply the migrations:
+
+   ```sh
+   npx prisma migrate deploy
+   ```
+
+6. Start the API in development mode:
+
+   ```sh
+   npm run start:dev
+   ```
+
+The API will be available at `http://localhost:3000` by default.
+
+## Available Scripts
+
+### Frontend
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the frontend development server |
+| `npm run build` | Create a production frontend build |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run frontend tests |
+
+### Backend
+
+| Command | Description |
+| --- | --- |
+| `npm run start:dev` | Start the NestJS API in watch mode |
+| `npm run build` | Compile the API |
+| `npm test` | Run API unit tests |
+| `npm run test:e2e` | Run API end-to-end tests |
+
+## API Overview
+
+| Resource | Main routes |
+| --- | --- |
+| Authentication | `POST /auth/login` |
+| Users | `GET /users`, `POST /users`, `PATCH /users/:id`, `DELETE /users/:id` |
+| Appointments | `GET /appointments`, `GET /appointments/me`, `GET /appointments/assigned`, `POST /appointments`, `PATCH /appointments/:id`, `PATCH /appointments/:id/cancel` |
+| Visit notes | `GET /visit-notes/me`, `GET /visit-notes/patient/:patientId`, `POST /visit-notes`, `PATCH /visit-notes/:id` |
+| Audit logs | `GET /audit-logs` |
+
+All routes except `POST /auth/login` require a JWT bearer token.
+
+## Screenshots
+
+<!-- Replace the placeholder below with application screenshots. -->
+
+### Dashboard
+
+![Application dashboard](./docs/screenshots/dashboard.png)
+
+### Appointment Management
+
+![Appointment management](./docs/screenshots/appointments.png)
+
+### Patient Records
+
+![Patient records](./docs/screenshots/patient-records.png)
+
+To add screenshots:
+
+1. Create the `docs/screenshots` directory.
+2. Save exported images using the filenames above or update the image paths.
+3. Use descriptive screenshot filenames and Markdown image syntax.
+
+## Lovable
+
+This project is connected to Lovable. Continue development in the [Lovable project](https://lovable.dev/projects/c0bdc3d2-4c21-41de-9a31-d6e4c920e3c7).
+
+Lovable-managed database schemas and generated configuration must be changed through Lovable rather than edited directly in this repository.
