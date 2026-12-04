@@ -3,9 +3,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
-import { PrismaService } from '../src/prisma/prisma.service.js';
-import { Role } from '../generated/prisma/enums.js';
+import { AppModule } from '../app.module.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { Role } from '../../generated/prisma/enums.js';
 
 describe('Clinic API (e2e)', () => {
   let app: INestApplication<App>;
