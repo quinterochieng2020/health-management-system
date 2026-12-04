@@ -2,6 +2,36 @@
 
 A role-based clinic management application for patients, doctors, receptionists, and administrators. The frontend provides the clinic workspace, while the NestJS API provides authentication and persistent CRUD operations through Prisma and PostgreSQL.
 
+## Links
+
+| Resource | Link |
+| --- | --- |
+| Frontend (live app) | https://health-management-system-3l1w.onrender.com |
+| Backend (REST API) | https://health-management-api-iluu.onrender.com |
+| Presentation | TODO |
+
+> The backend is an API only, so opening its URL in a browser does not show a page. See [API Overview](#api-overview) for the routes.
+>
+> Both services run on Render's free plan and spin down after 15 minutes without traffic. **The first request can take up to a minute**, so please wait for the login page and the first login to respond.
+
+## Demo Accounts
+
+Use these accounts to sign in at the frontend link above and test each role.
+
+| Role | Name | Email | Password |
+| --- | --- | --- | --- |
+| Patient | Hannah Clarke | `hannah@example.com` | `demo123` |
+| Doctor | Dr. Elena Hart | `elena@example.com` | `demo123` |
+| Receptionist | Maya Bennett | `maya@example.com` | `demo123` |
+| Administrator | Jordan Ellis | `jordan@example.com` | `demo123` |
+
+Suggested checks per role:
+
+- **Patient:** view your own appointments and visit notes.
+- **Doctor:** view assigned appointments and create or update visit notes.
+- **Receptionist:** schedule, update and cancel appointments.
+- **Administrator:** manage users and view audit logs.
+
 ## Features
 
 - Secure login and JWT bearer authentication
@@ -160,8 +190,6 @@ All routes except `POST /auth/login` require a JWT bearer token.
 
 ## Screenshots
 
-<!-- Replace the placeholder below with application screenshots. -->
-
 ### Dashboard
 
 ![Application dashboard](./docs/screenshots/dashboard.png)
@@ -173,12 +201,6 @@ All routes except `POST /auth/login` require a JWT bearer token.
 ### Patient Records
 
 ![Patient records](./docs/screenshots/patient-records.png)
-
-To add screenshots:
-
-1. Create the `docs/screenshots` directory.
-2. Save exported images using the filenames above or update the image paths.
-3. Use descriptive screenshot filenames and Markdown image syntax.
 
 ## Lovable
 

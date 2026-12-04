@@ -18,7 +18,6 @@ This project was built by a team of two. This document records what each member 
 - **Defined the database schema** using Prisma.
 - **Ran the initial migration** to create the database tables from the Prisma schema.
 - **Created the GitHub repository** for the project.
-- **Deployed the project on Vercel**, covering both the frontend and backend.
 - **Wrote `deployment.md`**, documenting the deployment steps and fixes for common issues.
 - **Wrote `contributions.md`** (this file).
 
@@ -34,7 +33,7 @@ This project was built by a team of two. This document records what each member 
 - **Wrote the project `README.md`**, covering setup, scripts, API overview, and project structure.
 - **Created the project presentation.**
 - **Wrote the test logic**, with meaningful unit and end-to-end (E2E) test coverage.
-
+- **Deployed the project on Vercel**, covering both the frontend and backend.
 ---
 
 ## Shared Ownership
