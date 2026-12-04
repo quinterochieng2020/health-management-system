@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { $Enums } from '../../generated/prisma/client.js';
 import { CurrentUser, Roles } from '../auth/auth.decorators.js';
 import type { AuthUser } from '../auth/auth.types.js';
@@ -9,8 +9,11 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  @Roles($Enums.Role.RECEPTIONIST, $Enums.Role.ADMIN)
-  findAll(@Query('role') role?: $Enums.Role) {
+  @Roles($Enums.Role.RECEPTIONIST, $Enums.Role.ADMIN, $Enums.Role.PATIENT)
+  findAll(@Query('role') role: $Enums.Role | undefined, @CurrentUser() actor: AuthUser) {
+    if (actor.role === $Enums.Role.PATIENT && role !== $Enums.Role.DOCTOR) {
+      throw new ForbiddenException('Patients may only list clinicians');
+    }
     return this.usersService.findAll(role);
   }
 
