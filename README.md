@@ -8,7 +8,7 @@ A role-based clinic management application for patients, doctors, receptionists,
 | --- | --- |
 | Frontend (live app) | https://health-management-system-3l1w.onrender.com |
 | Backend (REST API) | https://health-management-api-iluu.onrender.com |
-| Presentation | TODO |
+| Presentation | https://drive.google.com/file/d/1bSqy9M6WrsT9zQhS7XHJLLdC94qPQEk1/view?usp=sharing |
 
 > The backend is an API only, so opening its URL in a browser does not show a page. See [API Overview](#api-overview) for the routes.
 >
